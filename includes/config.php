@@ -246,32 +246,32 @@ function checkLoginAttempts($conn, $identifier, $ipAddress) {
     
     // Check failed attempts in last 30 seconds
     $stmt = $conn->prepare("
-        SELECT COUNT(*) as failed_attempts, 
-               MAX(attempt_time) as last_attempt
-        FROM login_attempts 
-        WHERE (identifier = ? OR ip_address = ?) 
-        AND success = FALSE 
-        AND attempt_time > DATE_SUB(NOW(), INTERVAL 30 SECOND)
-    ");
-    $stmt->bind_param("ss", $identifier, $ipAddress);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $row = $result->fetch_assoc();
-    
-    if ($row['failed_attempts'] >= 5) {
-        $lastAttempt = new DateTime($row['last_attempt']);
-        $now = new DateTime();
-        $timeDiff = $now->getTimestamp() - $lastAttempt->getTimestamp();
-        $blockDuration = 30; // 30 seconds
-        
-        if ($timeDiff < $blockDuration) {
-            return array(
-                'blocked' => true,
-                'remaining_time' => $blockDuration - $timeDiff,
-                'message' => 'Failed attempts. Please wait ' . ($blockDuration - $timeDiff) . ' seconds before trying again.'
-            );
-        }
+    SELECT COUNT(*) as failed_attempts, 
+           MAX(attempt_time) as last_attempt
+    FROM login_attempts 
+    WHERE (identifier = ? OR ip_address = ?) 
+    AND success = FALSE 
+    AND attempt_time > DATE_SUB(NOW(), INTERVAL 30 SECOND)
+");
+$stmt->bind_param("ss", $identifier, $ipAddress);
+$stmt->execute(); // <-- You must execute before get_result()
+$result = $stmt->get_result();
+$row = $result->fetch_assoc();
+
+if ($row['failed_attempts'] >= 5) {
+    $lastAttempt = new DateTime($row['last_attempt']);
+    $now = new DateTime();
+    $timeDiff = $now->getTimestamp() - $lastAttempt->getTimestamp();
+    $blockDuration = 30; // 30 seconds
+
+    if ($timeDiff < $blockDuration) {
+        return array(
+            'blocked' => true,
+            'remaining_time' => $blockDuration - $timeDiff,
+            'message' => 'Failed attempts. Please wait ' . ($blockDuration - $timeDiff) . ' seconds before trying again.'
+        );
     }
+}
     
     return array('blocked' => false);
 }

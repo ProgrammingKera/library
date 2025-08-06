@@ -74,15 +74,15 @@ if ($result) {
 // Get books due for return today
 $today = date('Y-m-d');
 $dueTodayBooks = [];
-$sql = "
+$dueTodaySql = "
     SELECT ib.id, b.title, u.name as user_name, ib.issue_date, ib.return_date
     FROM issued_books ib
-    JOIN books b ON ib.book_id = b.id
     JOIN users u ON ib.user_id = u.id
-    WHERE ib.return_date = ? AND ib.status = 'issued'
+    JOIN books b ON ib.book_id = b.id
+    WHERE ib.return_date = ? AND ib.status = 'issued' AND u.role != 'faculty'
     ORDER BY ib.return_date ASC
 ";
-$stmt = $conn->prepare($sql);
+$stmt = $conn->prepare($dueTodaySql);
 $stmt->bind_param("s", $today);
 $stmt->execute();
 $result = $stmt->get_result();

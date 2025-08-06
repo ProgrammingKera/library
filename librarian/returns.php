@@ -97,9 +97,13 @@ if (isset($_POST['process_return'])) {
 $today = date('Y-m-d');
 $updateOverdueSql = "
     UPDATE issued_books 
-    SET status = 'overdue',
-        fine_amount = GREATEST(DATEDIFF(?, return_date) * 100.00, 0)
-    WHERE status = 'issued' AND ? > return_date
+    JOIN users u ON issued_books.user_id = u.id
+    SET issued_books.status = 'overdue',
+        issued_books.fine_amount = CASE 
+            WHEN u.role = 'faculty' THEN 0 
+            ELSE GREATEST(DATEDIFF(?, issued_books.return_date) * 100.00, 0)
+        END
+    WHERE issued_books.status = 'issued' AND ? > issued_books.return_date
 ";
 $stmt = $conn->prepare($updateOverdueSql);
 $stmt->bind_param("ss", $today, $today);

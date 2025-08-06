@@ -64,7 +64,12 @@ function generateDueDate($days = 14) {
 }
 
 // Calculate fine amount based on days overdue
-function calculateFine($dueDate, $returnDate, $finePerDay = 1.00) {
+function calculateFine($dueDate, $returnDate, $finePerDay = 1.00, $userRole = 'student') {
+    // Faculty members don't get fines
+    if ($userRole == 'faculty') {
+        return 0;
+    }
+    
     $due = new DateTime($dueDate);
     $return = new DateTime($returnDate);
     $diff = $return->diff($due);

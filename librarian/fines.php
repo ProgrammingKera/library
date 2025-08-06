@@ -85,7 +85,9 @@ $overdueSql = "
     SELECT ib.id as issued_book_id, ib.user_id, b.title, DATEDIFF(?, ib.return_date) as days_overdue
     FROM issued_books ib
     JOIN books b ON ib.book_id = b.id
+    JOIN users u ON ib.user_id = u.id
     WHERE ib.status = 'issued' AND ? > ib.return_date
+      AND u.role != 'faculty'
       AND NOT EXISTS (
           SELECT 1 FROM fines f WHERE f.issued_book_id = ib.id
       )

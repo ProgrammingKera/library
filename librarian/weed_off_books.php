@@ -262,7 +262,7 @@ function confirmWeedOff() {
   display: inline-block;
   padding: 6px 12px;
   color: var(--primary-dark);
-}
+} 
 </style>
 
 <?php include_once '../includes/footer.php'; ?>
