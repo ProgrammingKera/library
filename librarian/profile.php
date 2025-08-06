@@ -21,13 +21,14 @@ $user = $result->fetch_assoc();
 if (isset($_POST['update_profile'])) {
     $name = trim($_POST['name']);
     $email = trim($_POST['email']);
-    $department = trim($_POST['department']);
     $phone = trim($_POST['phone']);
-    $address = trim($_POST['address']);
     
     // Basic validation
-    if (empty($name) || empty($email)) {
-        $message = "Name and email are required fields.";
+    if (empty($name) || empty($email) || empty($phone)) {
+        $message = "Name, email, and phone number are required fields.";
+        $messageType = "danger";
+    } elseif (!preg_match('/^[0-9]{11}$/', $phone)) {
+        $message = "Phone number must be exactly 11 digits.";
         $messageType = "danger";
     } else {
         // Check if email already exists (and it's not the current user's email)
@@ -43,13 +44,13 @@ if (isset($_POST['update_profile'])) {
             // Update user profile
             $stmt = $conn->prepare("
                 UPDATE users 
-                SET name = ?, email = ?, department = ?, phone = ?, address = ?
+                SET name = ?, email = ?, phone = ?
                 WHERE id = ?
             ");
             
             $stmt->bind_param(
-                "sssssi",
-                $name, $email, $department, $phone, $address, $userId
+                "sssi",
+                $name, $email, $phone, $userId
             );
             
             if ($stmt->execute()) {
@@ -147,25 +148,17 @@ if (isset($_POST['change_password'])) {
                         </div>
                     </div>
                     
-                    <div class="form-row">
-                        <div class="form-col">
-                            <div class="form-group">
-                                <label for="department">Department</label>
-                                <input type="text" id="department" name="department" class="form-control" value="<?php echo htmlspecialchars($user['department']); ?>">
-                            </div>
-                        </div>
-                        <div class="form-col">
-                            <div class="form-group">
-                                <label for="phone">Phone Number</label>
-                                <input type="tel" id="phone" name="phone" class="form-control" value="<?php echo htmlspecialchars($user['phone']); ?>">
-                            </div>
-                        </div>
-                    </div>
                     
-                    <div class="form-group">
-                        <label for="address">Address</label>
-                        <textarea id="address" name="address" class="form-control" rows="3"><?php echo htmlspecialchars($user['address']); ?></textarea>
-                    </div>
+                        
+                        
+                            <div class="form-group">
+                                <label for="phone">Phone Number <span class="text-danger">*</span></label>
+                                <input type="tel" id="phone" name="phone" class="form-control" value="<?php echo htmlspecialchars($user['phone']); ?>" required>
+                            </div>
+                        
+                   
+                    
+                    
                     
                     <div class="form-group">
                         <label>Role</label>
